@@ -6,6 +6,8 @@ from sqlmodel import Field, Relationship, SQLModel
 
 
 class OCRTitle(SQLModel, table=True):
+    """Store metadata and OCR pages for a scanned document."""
+
     __tablename__ = "ocr_title"
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True, nullable=False)
@@ -21,6 +23,8 @@ class OCRTitle(SQLModel, table=True):
 
 
 class OCRData(SQLModel, table=True):
+    """Store OCR text and page number for a scanned document page."""
+
     __tablename__ = "ocr_data"
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True, nullable=False)
