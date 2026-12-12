@@ -30,7 +30,6 @@ class LLMModelSettings(BaseSettings):
 
     GROQ_API_KEY: str | None = None
     GOOGLE_API_KEY: str | None = None
-    PINECONE_API_KEY: str | None = None
     CHAT_MODEL_GROQ: str | None = None
     RAG_EMBEDDING_MODEL: str | None = None
     RAG_EMBEDDING_MODEL_DIMENSIONAL_VALUE: str | None = None
