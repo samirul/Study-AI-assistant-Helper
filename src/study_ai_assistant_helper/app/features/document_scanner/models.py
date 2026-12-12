@@ -1,4 +1,6 @@
 
+"""Database models for scanned document metadata and OCR page content."""
+
 import uuid
 from datetime import datetime
 
