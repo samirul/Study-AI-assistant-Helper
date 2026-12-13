@@ -14,6 +14,7 @@ class OCRPdfUpload(SQLModel, table=True):
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True, nullable=False)
     title: str = Field(nullable=False)
+    file_name: str = Field(nullable=False)
     file_path: str = Field(nullable=False)
     created_at: datetime = Field(
         sa_column=Column(TIMESTAMP(timezone=True), nullable=False, server_default=text("now()"))
