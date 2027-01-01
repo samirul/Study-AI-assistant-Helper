@@ -30,6 +30,7 @@ dependencies = [
     "ollama==0.6.3",
     "openai==3.31.0",
     "opencv-python==5.0.0.93",
+    "pdf2image>=1.17.1",
     "pillow==12.3.0",
     "pinecone==7.3.0",
     "pinecone-plugin-assistant==1.8.0",

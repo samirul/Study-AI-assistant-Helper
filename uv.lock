@@ -1840,6 +1840,18 @@ wheels = [
 ]
 
 [[package]]
+name = "pdf2image"
+version = "1.17.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pillow" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a0/8e/d9244ea63c6d339e6d9b8d742d2d9e74374e5e38f4637634917658fd01ac/pdf2image-1.17.1.tar.gz", hash = "sha256:8b78401a5536f794da666a1f4002befc2d5898bd4c14b819a05cca16865425c8", size = 13065, upload-time = "2026-11-26T18:48:48.564Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2d/ef/04d01506cacea8e43891fe6d5f2ebe85336c5b56950cf1c2635ac836523b/pdf2image-1.17.1-py3-none-any.whl", hash = "sha256:d6afb16cf8558f494ec92142ab6ca03dff4f646faca5d7951af3412aa5c731f8", size = 11795, upload-time = "2026-11-26T18:48:47.645Z" },
+]
+
+[[package]]
 name = "pillow"
 version = "12.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2767,6 +2779,7 @@ dependencies = [
     { name = "ollama" },
     { name = "openai" },
     { name = "opencv-python" },
+    { name = "pdf2image" },
     { name = "pillow" },
     { name = "pinecone" },
     { name = "pinecone-plugin-assistant" },
@@ -2818,6 +2831,7 @@ requires-dist = [
     { name = "ollama", specifier = "==0.6.3" },
     { name = "openai", specifier = "==3.31.0" },
     { name = "opencv-python", specifier = "==5.0.0.93" },
+    { name = "pdf2image", specifier = ">=1.17.1" },
     { name = "pillow", specifier = "==12.3.0" },
     { name = "pinecone", specifier = "==7.3.0" },
     { name = "pinecone-plugin-assistant", specifier = "==1.8.0" },
