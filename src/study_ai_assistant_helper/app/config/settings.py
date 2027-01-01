@@ -90,3 +90,14 @@ class DatabaseSettings(BaseSettings):
 
 
 database_settings = DatabaseSettings()  # pyright: ignore[reportCallIssue]
+
+
+class RedisSettings(BaseSettings):
+    """Redis settings for Celery broker and result backend URLs."""
+
+    model_config = settings_config_func()
+
+    CELERY_BROKER_URL: str
+    CELERY_RESULT_BACKEND: str
+
+redis_settings = RedisSettings()

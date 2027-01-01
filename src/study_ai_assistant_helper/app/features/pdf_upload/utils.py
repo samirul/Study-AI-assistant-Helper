@@ -1,8 +1,8 @@
 """Utilities for handling PDF uploads.
 
-This module provides the high-level :func:`upload_pdf` entry point that
-validates an incoming PDF, persists it to local storage, and records the
-upload metadata in the database using the ``OCRPdfUpload`` model.
+This module provides the persistence helpers used by the PDF upload Celery
+task to validate files, store them locally, and record ``OCRPdfUpload``
+metadata in the database.
 """
 
 import asyncio

@@ -1,14 +1,18 @@
 """HTTP routes for uploading and querying PDF metadata."""
 
+import base64
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from starlette.concurrency import run_in_threadpool
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from study_ai_assistant_helper.app.db.session import get_session
 from study_ai_assistant_helper.app.features.pdf_upload.schemas import PdfUploadRead
-from study_ai_assistant_helper.app.features.pdf_upload.utils import get_upload, list_uploads, upload_pdf
+from study_ai_assistant_helper.app.features.pdf_upload.tasks import PDF_UPLOAD_TASK_NAME
+from study_ai_assistant_helper.app.features.pdf_upload.utils import get_upload, list_uploads
+from study_ai_assistant_helper.celery import celery
 
 router = APIRouter(prefix="/pdf-uploads", tags=["PDF uploads"])
 
@@ -17,18 +21,24 @@ SessionDependency = Annotated[AsyncSession, Depends(get_session)]
 
 @router.post("", response_model=PdfUploadRead, status_code=status.HTTP_201_CREATED)
 async def create_pdf_upload(
-    session: SessionDependency,
     title: Annotated[str, Form(min_length=1, max_length=255)],
     file: Annotated[UploadFile, File(description="PDF document to upload")],
 ) -> PdfUploadRead:
     """Store a PDF and return its public metadata."""
     try:
-        record = await upload_pdf(
-            session,
-            title=title,
-            file_name=file.filename or "",
-            content=file.file,
+        content = base64.b64encode(await file.read()).decode("ascii")
+        task_result = await run_in_threadpool(
+            celery.send_task,
+            PDF_UPLOAD_TASK_NAME,
+            args=(title, file.filename or "", content),
         )
+        record = await run_in_threadpool(task_result.get)
+        if "error" in record:
+            error = record["error"]
+            raise HTTPException(
+                status_code=error["status_code"],
+                detail=error["detail"],
+            )
         return PdfUploadRead.model_validate(record)
     finally:
         await file.close()

@@ -1,5 +1,6 @@
 """HTTP-level tests for the PDF upload router."""
 
+import base64
 import io
 import uuid
 from datetime import datetime, timezone
@@ -51,24 +52,38 @@ def make_client() -> TestClient:
     return TestClient(app)
 
 
+class FakeTaskResult:
+    def __init__(self, result: dict[str, Any]) -> None:
+        self.result = result
+
+    def get(self) -> dict[str, Any]:
+        return self.result
+
+
 def test_upload_endpoint_uses_utility_and_returns_public_schema(monkeypatch: Any) -> None:
-    """Pass multipart fields to the utility and omit the local storage path."""
+    """Pass multipart fields to Celery and omit the local storage path."""
     record = make_record()
     captured: dict[str, Any] = {}
 
-    async def fake_upload_pdf(
-        session: Any,
+    def fake_send_task(
+        task_name: str,
         *,
-        title: str,
-        file_name: str,
-        content: Any,
-    ) -> OCRPdfUpload:
-        """Capture upload arguments and return a stored-record substitute."""
+        args: tuple[str, str, str],
+    ) -> FakeTaskResult:
+        """Capture task arguments and return JSON-safe public metadata."""
+        title, file_name, content = args
+        assert task_name == pdf_router.PDF_UPLOAD_TASK_NAME
         captured.update(title=title, file_name=file_name, content=content)
-        assert session is not None
-        return record
+        return FakeTaskResult(
+            {
+                "id": str(record.id),
+                "title": record.title,
+                "file_name": record.file_name,
+                "created_at": record.created_at.isoformat(),
+            }
+        )
 
-    monkeypatch.setattr(pdf_router, "upload_pdf", fake_upload_pdf)
+    monkeypatch.setattr(pdf_router.celery, "send_task", fake_send_task)
     client = make_client()
 
     response = client.post(
@@ -87,18 +102,24 @@ def test_upload_endpoint_uses_utility_and_returns_public_schema(monkeypatch: Any
     assert "file_path" not in response.json()
     assert captured["title"] == "Study notes"
     assert captured["file_name"] == "notes.pdf"
-    assert captured["content"].closed
+    assert base64.b64decode(captured["content"]) == make_pdf()
 
 
-def test_upload_endpoint_returns_utility_validation_error(monkeypatch: Any) -> None:
-    """Preserve the utility's HTTP validation response at the API boundary."""
-    from fastapi import HTTPException
+def test_upload_endpoint_returns_task_validation_error(monkeypatch: Any) -> None:
+    """Preserve the task's HTTP validation response at the API boundary."""
+    def reject_upload_task(task_name: str, *, args: tuple[str, str, str]) -> FakeTaskResult:
+        """Simulate a worker's serialized validation error."""
+        assert task_name == pdf_router.PDF_UPLOAD_TASK_NAME
+        return FakeTaskResult(
+            {
+                "error": {
+                    "status_code": 400,
+                    "detail": "Uploaded file is not a valid PDF.",
+                }
+            }
+        )
 
-    async def reject_upload(*args: Any, **kwargs: Any) -> OCRPdfUpload:
-        """Simulate a utility rejection for an invalid PDF."""
-        raise HTTPException(status_code=400, detail="Uploaded file is not a valid PDF.")
-
-    monkeypatch.setattr(pdf_router, "upload_pdf", reject_upload)
+    monkeypatch.setattr(pdf_router.celery, "send_task", reject_upload_task)
 
     response = make_client().post(
         "/pdf-uploads",
