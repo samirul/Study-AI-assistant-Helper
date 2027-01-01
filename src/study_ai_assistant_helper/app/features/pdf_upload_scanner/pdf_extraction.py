@@ -1,5 +1,3 @@
-"""Extract text and image data from PDF documents."""
-
 from typing import Any
 import io
 import os

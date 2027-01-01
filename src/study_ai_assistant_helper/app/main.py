@@ -10,8 +10,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 from study_ai_assistant_helper.app.config.settings import fast_api_base_settings
 from study_ai_assistant_helper.app.db.session import async_engine, async_session_maker
-from study_ai_assistant_helper.app.features.pdf_upload.router import router as pdf_upload_router
-from study_ai_assistant_helper.app.features.pdf_upload.utils import cleanup_orphaned_uploads
+from study_ai_assistant_helper.app.features.pdf_upload_scanner.router import router as pdf_upload_router_scanner
+from study_ai_assistant_helper.app.features.pdf_upload_scanner.utils import cleanup_orphaned_uploads
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +54,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(pdf_upload_router)
+app.include_router(pdf_upload_router_scanner)
 
 @app.get("/health")
 async def health():

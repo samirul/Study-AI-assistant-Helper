@@ -9,9 +9,9 @@ from starlette.concurrency import run_in_threadpool
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from study_ai_assistant_helper.app.db.session import get_session
-from study_ai_assistant_helper.app.features.pdf_upload.schemas import PdfUploadRead
-from study_ai_assistant_helper.app.features.pdf_upload.tasks import PDF_UPLOAD_TASK_NAME
-from study_ai_assistant_helper.app.features.pdf_upload.utils import get_upload, list_uploads
+from study_ai_assistant_helper.app.features.pdf_upload_scanner.schemas import PdfUploadRead
+from study_ai_assistant_helper.app.features.pdf_upload_scanner.tasks import PDF_UPLOAD_TASK_NAME
+from study_ai_assistant_helper.app.features.pdf_upload_scanner.utils import get_upload, list_uploads
 from study_ai_assistant_helper.celery import celery
 
 router = APIRouter(prefix="/pdf-uploads", tags=["PDF uploads"])
@@ -24,7 +24,7 @@ async def create_pdf_upload(
     title: Annotated[str, Form(min_length=1, max_length=255)],
     file: Annotated[UploadFile, File(description="PDF document to upload")],
 ) -> PdfUploadRead:
-    """Store a PDF and return its public metadata."""
+    """Store a PDF, queue its scan, and return its public metadata."""
     try:
         content = base64.b64encode(await file.read()).decode("ascii")
         task_result = await run_in_threadpool(

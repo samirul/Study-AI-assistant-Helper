@@ -8,7 +8,12 @@ celery = Celery(
     broker=redis_settings.CELERY_BROKER_URL,
     backend=redis_settings.CELERY_RESULT_BACKEND,
 )
-celery.autodiscover_tasks(["study_ai_assistant_helper.app.features.pdf_upload"])
+celery.autodiscover_tasks(
+    [
+        "study_ai_assistant_helper.app.features.pdf_upload",
+        "study_ai_assistant_helper.app.features.document_scanner",
+    ]
+)
 
 celery.conf.update(
     task_serializer="json",

@@ -21,7 +21,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from study_ai_assistant_helper.app.features.pdf_upload.models import OCRPdfUpload
+from study_ai_assistant_helper.app.features.pdf_upload_scanner.models import OCRPdfUpload
 
 logger = logging.getLogger(__name__)
 
