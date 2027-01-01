@@ -17,7 +17,7 @@ from study_ai_assistant_helper.app.features.pdf_upload_scanner.tasks import (
     PDF_SCAN_TASK_NAME,
     PDF_UPLOAD_TASK_NAME,
 )
-from study_ai_assistant_helper.app.features.pdf_upload_scanner.utils import get_upload, list_uploads
+from study_ai_assistant_helper.app.features.pdf_upload_scanner.queries import get_upload, list_uploads
 from study_ai_assistant_helper.celery import celery
 
 router = APIRouter(prefix="/pdf", tags=["PDF uploads"])
@@ -94,6 +94,8 @@ async def read_pdf_upload(upload_id: UUID, session: SessionDependency) -> PdfUpl
     if record is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PDF upload not found.")
     return PdfUploadRead.model_validate(record)
+
+
 
 
 __all__ = ["router"]
