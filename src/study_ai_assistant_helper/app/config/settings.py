@@ -1,11 +1,14 @@
 """Adding all environment variables"""
 
 import os
+from pathlib import Path
+
 from dotenv import load_dotenv
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-load_dotenv()
+_PROJECT_ROOT = Path(__file__).resolve().parents[4]
+load_dotenv(_PROJECT_ROOT / ".env")
 
 def is_production() -> bool:
     """Return whether the deployment mode is production."""
@@ -17,7 +20,7 @@ def is_production() -> bool:
 def settings_config_func() -> SettingsConfigDict:
     """Return the shared settings configuration for environment variables."""
     return SettingsConfigDict(
-        env_file=".env.prod" if is_production() else ".env.dev",
+        env_file=_PROJECT_ROOT / (".env.prod" if is_production() else ".env.dev"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
