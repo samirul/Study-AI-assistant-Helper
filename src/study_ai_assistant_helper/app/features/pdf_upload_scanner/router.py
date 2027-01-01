@@ -11,13 +11,15 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from study_ai_assistant_helper.app.db.session import get_session
 from study_ai_assistant_helper.app.features.pdf_upload_scanner.schemas import (
     PdfScanTaskAccepted,
+    PdfSingleDataItem,
     PdfUploadRead,
 )
 from study_ai_assistant_helper.app.features.pdf_upload_scanner.tasks import (
     PDF_SCAN_TASK_NAME,
     PDF_UPLOAD_TASK_NAME,
 )
-from study_ai_assistant_helper.app.features.pdf_upload_scanner.queries import get_upload, list_uploads
+from study_ai_assistant_helper.app.features.pdf_upload_scanner.queries import(
+    get_upload, list_uploads, get_data)
 from study_ai_assistant_helper.celery import celery
 
 router = APIRouter(prefix="/pdf", tags=["PDF uploads"])
@@ -94,6 +96,17 @@ async def read_pdf_upload(upload_id: UUID, session: SessionDependency) -> PdfUpl
     if record is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PDF upload not found.")
     return PdfUploadRead.model_validate(record)
+
+@router.get("/data/{pdf_id}", response_model=PdfSingleDataItem)
+async def pdf_data(
+    pdf_id: UUID,
+    session: SessionDependency,
+    q: Annotated[int | None, Query(ge=1)] = None,
+) -> PdfSingleDataItem:
+    record = await get_data(session, pdf_id, q)
+    if record is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PDF file is not found.")
+    return PdfSingleDataItem.model_validate(record)
 
 
 

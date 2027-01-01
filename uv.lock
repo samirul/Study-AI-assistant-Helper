@@ -704,6 +704,20 @@ wheels = [
 ]
 
 [[package]]
+name = "fastapi-pagination"
+version = "0.17.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fastapi" },
+    { name = "pydantic" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/29/0a/bab819b6ce86c6c3dc46289c780a86b1a7aa85b9e970f071ffc00df170f3/fastapi_pagination-0.17.1.tar.gz", hash = "sha256:71b9962897361943f24d40d6d5c441fccd15221eb30e719225fbbf9d2ddeca39", size = 636504, upload-time = "2026-12-26T18:04:55.839Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/34/ed/e7eedbb97dd6d592eeb787e9e79a24544c4a140a7407e413986659a345f9/fastapi_pagination-0.17.1-py3-none-any.whl", hash = "sha256:955174995387bad2fa4b3382fffc84144db32ac0625fc93b9d29db6bce03a19f", size = 59041, upload-time = "2026-12-26T18:04:54.795Z" },
+]
+
+[[package]]
 name = "fastar"
 version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2361,18 +2375,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pytest-asyncio"
-version = "1.5.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "pytest" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/2c/de/80724f9b5b9eca1a654179cae6edc51aaa0a355a9834a736e2a188b91780/pytest_asyncio-1.5.0.tar.gz", hash = "sha256:92c8fa83ca419fd0d4bd6a34df6520dae435841d3733c319343249492adf37f7", size = 146227, upload-time = "2026-11-12T16:35:49.845Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/27/2d/e600d8f47597a803641704aba367c7266cd621f86561ec36da9888f160ec/pytest_asyncio-1.5.0-py3-none-any.whl", hash = "sha256:557f255ee03cc84f84a8d5f438bc9c6e0f714bf86970ae743c7ecb5a38d7e07d", size = 17215, upload-time = "2026-11-12T16:35:48.446Z" },
-]
-
-[[package]]
 name = "python-dateutil"
 version = "4.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2884,6 +2886,7 @@ dependencies = [
     { name = "celery", extra = ["redis"] },
     { name = "dotenv" },
     { name = "fastapi", extra = ["standard"] },
+    { name = "fastapi-pagination" },
     { name = "google-auth" },
     { name = "google-genai" },
     { name = "groq" },
@@ -2915,7 +2918,6 @@ dependencies = [
     { name = "pypdf" },
     { name = "pytesseract" },
     { name = "pytest" },
-    { name = "pytest-asyncio" },
     { name = "python-dotenv" },
     { name = "scikit-learn" },
     { name = "scipy" },
@@ -2937,6 +2939,7 @@ requires-dist = [
     { name = "celery", extras = ["redis"], specifier = ">=5.6.3" },
     { name = "dotenv", specifier = ">=0.9.9" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.162.0" },
+    { name = "fastapi-pagination", specifier = ">=0.17.1" },
     { name = "google-auth", specifier = "==2.62.0" },
     { name = "google-genai", specifier = "==2.31.0" },
     { name = "groq", specifier = "==0.37.1" },
@@ -2968,7 +2971,6 @@ requires-dist = [
     { name = "pypdf", specifier = "==6.20.1" },
     { name = "pytesseract", specifier = "==0.3.13" },
     { name = "pytest", specifier = ">=9.2.0" },
-    { name = "pytest-asyncio", specifier = ">=1.5.0" },
     { name = "python-dotenv", specifier = "==1.2.4" },
     { name = "scikit-learn", specifier = "==1.9.1" },
     { name = "scipy", specifier = "==1.18.1" },

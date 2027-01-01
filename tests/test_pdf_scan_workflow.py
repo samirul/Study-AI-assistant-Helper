@@ -13,6 +13,7 @@ from study_ai_assistant_helper.app.features.pdf_upload_scanner.models import (
     OCRPdfUpload,
     OCRTitle,
 )
+from study_ai_assistant_helper.app.features.pdf_upload_scanner.queries import get_data
 
 
 class _FakeSession:
@@ -101,3 +102,45 @@ def test_process_scan_persists_title_and_each_page(monkeypatch, tmp_path: Path) 
     ]
     assert all(record.title_id == title.id for record in page_records)
     assert session.committed
+
+
+def test_get_data_filters_by_requested_page() -> None:
+    pdf_id = uuid4()
+    page = OCRData(id=uuid4(), title_id=pdf_id, page=3, data="third page text")
+
+    class _QuerySession:
+        statement = None
+
+        async def exec(self, statement: object) -> SimpleNamespace:
+            self.statement = statement
+            return SimpleNamespace(first=lambda: page)
+
+    session = _QuerySession()
+    result = asyncio.run(get_data(session, pdf_id, page=3))
+
+    assert result is page
+    compiled_query = session.statement.compile()
+    assert "FROM ocr_data" in str(compiled_query)
+    assert pdf_id in compiled_query.params.values()
+    assert 3 in compiled_query.params.values()
+    assert "ORDER BY ocr_data.page" in str(compiled_query)
+
+
+def test_get_data_returns_first_page_when_page_is_omitted() -> None:
+    pdf_id = uuid4()
+    page = OCRData(id=uuid4(), title_id=pdf_id, page=1, data="first page text")
+
+    class _QuerySession:
+        statement = None
+
+        async def exec(self, statement: object) -> SimpleNamespace:
+            self.statement = statement
+            return SimpleNamespace(first=lambda: page)
+
+    session = _QuerySession()
+    result = asyncio.run(get_data(session, pdf_id))
+
+    assert result is page
+    compiled_query = session.statement.compile()
+    assert "ocr_data.page =" not in str(compiled_query)
+    assert "ORDER BY ocr_data.page" in str(compiled_query)

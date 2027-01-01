@@ -49,4 +49,13 @@ class PdfScanTaskAccepted(BaseModel):
 PdfUploadTaskResult = PdfUploadTaskRecord | PdfUploadTaskFailure
 
 
-__all__ = ["PdfUploadRead", "PdfUploadTaskResult", "PdfScanTaskAccepted"]
+class PdfSingleDataItem(BaseModel):
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id : UUID
+    title_id: UUID
+    page: int
+    data: str
+
+__all__ = ["PdfUploadRead", "PdfUploadTaskResult", "PdfScanTaskAccepted", "PdfSingleDataItem"]
