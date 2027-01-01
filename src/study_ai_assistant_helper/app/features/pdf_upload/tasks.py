@@ -7,9 +7,8 @@ from io import BytesIO
 from fastapi import HTTPException
 
 from study_ai_assistant_helper.app.db.session import async_engine, async_session_maker
-from study_ai_assistant_helper.app.features.pdf_upload.schemas import PdfUploadRead
+from study_ai_assistant_helper.app.features.pdf_upload.schemas import PdfUploadRead, PdfUploadTaskResult
 from study_ai_assistant_helper.app.features.pdf_upload.utils import upload_pdf as persist_upload
-from study_ai_assistant_helper.app.features.pdf_upload.pydantic import PdfUploadTaskResult
 from study_ai_assistant_helper.celery import celery
 
 PDF_UPLOAD_TASK_NAME = "study_ai_assistant_helper.pdf_upload.upload_pdf"
