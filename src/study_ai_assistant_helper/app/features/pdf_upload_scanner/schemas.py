@@ -1,6 +1,7 @@
 """API schemas for PDF upload metadata and for PDF upload task results"""
 
 from datetime import datetime
+from typing import TypedDict
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
@@ -17,35 +18,35 @@ class PdfUploadRead(BaseModel):
     created_at: datetime
 
 
-class PdfUploadTaskRecord(BaseModel):
+class PdfUploadTaskRecord(TypedDict):
     """JSON-safe public fields for a completed PDF upload."""
 
-    model_config = ConfigDict(from_attributes=True)
-
-    id: UUID
+    id: str
     title: str
     file_name: str
-    created_at: datetime
+    created_at: str
 
 
-class PdfUploadTaskError(BaseModel):
+class PdfUploadTaskError(TypedDict):
     """HTTP error details for a rejected upload."""
-
-    model_config = ConfigDict(from_attributes=True)
 
     status_code: int
     detail: str
 
 
-class PdfUploadTaskFailure(BaseModel):
+class PdfUploadTaskFailure(TypedDict):
     """Result envelope for a client-facing upload error."""
 
-    model_config = ConfigDict(from_attributes=True)
-
     error: PdfUploadTaskError
+
+
+class PdfScanTaskAccepted(BaseModel):
+    """Celery task identifier returned after queuing a PDF scan."""
+
+    task_id: str
 
 
 PdfUploadTaskResult = PdfUploadTaskRecord | PdfUploadTaskFailure
 
 
-__all__ = ["PdfUploadRead", "PdfUploadTaskResult"]
+__all__ = ["PdfUploadRead", "PdfUploadTaskResult", "PdfScanTaskAccepted"]

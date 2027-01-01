@@ -10,8 +10,7 @@ celery = Celery(
 )
 celery.autodiscover_tasks(
     [
-        "study_ai_assistant_helper.app.features.pdf_upload",
-        "study_ai_assistant_helper.app.features.document_scanner",
+        "study_ai_assistant_helper.app.features.pdf_upload_scanner",
     ]
 )
 

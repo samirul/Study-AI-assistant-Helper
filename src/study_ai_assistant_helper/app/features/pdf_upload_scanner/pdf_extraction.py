@@ -232,8 +232,8 @@ class PDFExtraction:  # pylint: disable=too-few-public-methods
         pdf_path: str,
         ocr_lang: str = "eng",
         include_base64_images: bool = True,
-    ) -> str:
-        """Extract text from every PDF page and combine it into one string."""
+    ) -> tuple[str, list[str]]:
+        """Extract text from every PDF page and return it with page boundaries."""
         reader = PdfReader(pdf_path)
         if reader.is_encrypted:
             reader.decrypt("")
@@ -255,6 +255,7 @@ class PDFExtraction:  # pylint: disable=too-few-public-methods
             document_data["form_fields"] = form_fields
 
         page_text_chunks: list[str] = []
+        page_texts: list[str] = []
         for page_num, page in enumerate(reader.pages, start=1):
             page_data = self.__extract_page_data(
                 page,
@@ -264,12 +265,13 @@ class PDFExtraction:  # pylint: disable=too-few-public-methods
                 include_base64_images,
             )
             document_data["pages"].append(page_data)
+            page_texts.append(page_data["merged_page_text"])
             page_text_chunks.append(
                 f"--- PAGE {page_num} ---\n{page_data['merged_page_text']}"
             )
 
         document_data["combined_full_text"] = "\n\n".join(page_text_chunks)
-        return document_data["combined_full_text"]
+        return document_data["combined_full_text"], page_texts
 
     def extract_pdf_data(
         self,
@@ -278,4 +280,23 @@ class PDFExtraction:  # pylint: disable=too-few-public-methods
         include_base64_images: bool = True,
     ) -> str:
         """Extract text and image data from a PDF file."""
-        return self.__extract_all_from_pdf(pdf_path, ocr_lang, include_base64_images)
+        combined_text, _ = self.__extract_all_from_pdf(
+            pdf_path,
+            ocr_lang,
+            include_base64_images,
+        )
+        return combined_text
+
+    def extract_pdf_pages(
+        self,
+        pdf_path: str,
+        ocr_lang: str = "eng",
+        include_base64_images: bool = False,
+    ) -> list[str]:
+        """Extract OCR text separately for each PDF page."""
+        _, page_texts = self.__extract_all_from_pdf(
+            pdf_path,
+            ocr_lang,
+            include_base64_images,
+        )
+        return page_texts

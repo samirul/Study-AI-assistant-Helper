@@ -4,17 +4,23 @@ import base64
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from starlette.concurrency import run_in_threadpool
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from study_ai_assistant_helper.app.db.session import get_session
-from study_ai_assistant_helper.app.features.pdf_upload_scanner.schemas import PdfUploadRead
-from study_ai_assistant_helper.app.features.pdf_upload_scanner.tasks import PDF_UPLOAD_TASK_NAME
+from study_ai_assistant_helper.app.features.pdf_upload_scanner.schemas import (
+    PdfScanTaskAccepted,
+    PdfUploadRead,
+)
+from study_ai_assistant_helper.app.features.pdf_upload_scanner.tasks import (
+    PDF_SCAN_TASK_NAME,
+    PDF_UPLOAD_TASK_NAME,
+)
 from study_ai_assistant_helper.app.features.pdf_upload_scanner.utils import get_upload, list_uploads
 from study_ai_assistant_helper.celery import celery
 
-router = APIRouter(prefix="/pdf-uploads", tags=["PDF uploads"])
+router = APIRouter(prefix="/pdf", tags=["PDF uploads"])
 
 SessionDependency = Annotated[AsyncSession, Depends(get_session)]
 
@@ -23,6 +29,7 @@ SessionDependency = Annotated[AsyncSession, Depends(get_session)]
 async def create_pdf_upload(
     title: Annotated[str, Form(min_length=1, max_length=255)],
     file: Annotated[UploadFile, File(description="PDF document to upload")],
+    unit: Annotated[int, Form(ge=1)] = 1,
 ) -> PdfUploadRead:
     """Store a PDF, queue its scan, and return its public metadata."""
     try:
@@ -39,9 +46,38 @@ async def create_pdf_upload(
                 status_code=error["status_code"],
                 detail=error["detail"],
             )
+        await _queue_pdf_scan(UUID(record["id"]), unit)
         return PdfUploadRead.model_validate(record)
     finally:
         await file.close()
+
+
+async def _queue_pdf_scan(upload_id: UUID, unit: int) -> str:
+    """Queue a PDF scan and return its Celery task identifier."""
+    task_result = await run_in_threadpool(
+        celery.send_task,
+        PDF_SCAN_TASK_NAME,
+        args=(str(upload_id), unit),
+    )
+    return task_result.id
+
+
+@router.post(
+    "/document-scans/{upload_id}",
+    response_model=PdfScanTaskAccepted,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def queue_pdf_scan(
+    upload_id: UUID,
+    session: SessionDependency,
+    unit: Annotated[int, Query(ge=1)] = 1,
+) -> PdfScanTaskAccepted:
+    """Queue OCR for a previously uploaded PDF."""
+    record = await get_upload(session, upload_id)
+    if record is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PDF upload not found.")
+    task_id = await _queue_pdf_scan(upload_id, unit)
+    return PdfScanTaskAccepted(task_id=task_id)
 
 
 @router.get("", response_model=list[PdfUploadRead])
