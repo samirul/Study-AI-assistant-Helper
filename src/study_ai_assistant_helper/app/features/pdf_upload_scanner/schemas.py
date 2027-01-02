@@ -53,7 +53,6 @@ class PdfSingleDataItem(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-    id : UUID
     title_id: UUID
     page: int
     data: str
