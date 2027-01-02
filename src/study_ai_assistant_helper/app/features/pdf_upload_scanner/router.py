@@ -103,6 +103,7 @@ async def pdf_data(
     session: SessionDependency,
     q: Annotated[int | None, Query(ge=1)] = None,
 ) -> PdfSingleDataItem:
+    """Return extracted data for a PDF file, optionally filtered by unit."""
     record = await get_data(session, pdf_id, q)
     if record is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PDF file is not found.")
