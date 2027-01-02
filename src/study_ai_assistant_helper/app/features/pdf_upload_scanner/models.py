@@ -27,7 +27,6 @@ class OCRTitle(SQLModel, table=True):
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True, nullable=False)
     title: str = Field(nullable=False)
-    unit: int = Field(nullable=False)
     created_at: datetime = Field(
         sa_column=Column(TIMESTAMP(timezone=True), nullable=False, server_default=text("now()"))
     )
@@ -48,6 +47,7 @@ class OCRData(SQLModel, table=True):
         ondelete="CASCADE",
         nullable=False,
     )
+    unit: int = Field(nullable=False)
     page: int = Field(nullable=False)
     data: str = Field(nullable=False)
     ocr_title: OCRTitle = Relationship(back_populates="ocr_data")
