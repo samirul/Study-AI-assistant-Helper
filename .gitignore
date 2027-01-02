@@ -227,3 +227,5 @@ versions/
 *.html
 
 uploads/
+
+pdf_extraction_backup_not_use.py

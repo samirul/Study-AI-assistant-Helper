@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 from study_ai_assistant_helper.app.features.pdf_upload_scanner import tasks
-from study_ai_assistant_helper.app.features.pdf_upload_scanner import pdf_extraction
+from study_ai_assistant_helper.app.features.pdf_upload_scanner import pdf_extraction_backup_not_use
 from study_ai_assistant_helper.app.features.pdf_upload_scanner.models import (
     OCRData,
     OCRPdfUpload,
@@ -54,8 +54,8 @@ def test_extract_pdf_pages_preserves_page_boundaries(monkeypatch) -> None:
         def get_form_text_fields(self) -> None:
             return None
 
-    monkeypatch.setattr(pdf_extraction, "PdfReader", lambda _: _FakeReader())
-    extractor = pdf_extraction.PDFExtraction()
+    monkeypatch.setattr(pdf_extraction_backup_not_use, "PdfReader", lambda _: _FakeReader())
+    extractor = pdf_extraction_backup_not_use.PDFExtraction()
     monkeypatch.setattr(
         extractor,
         "_PDFExtraction__extract_page_data",
@@ -81,7 +81,10 @@ def test_process_scan_persists_title_and_each_page(monkeypatch, tmp_path: Path) 
     session = _FakeSession(upload)
 
     class _FakeExtraction:
-        def extract_pdf_pages(self, _: str) -> list[str]:
+        def __init__(self, _: str) -> None:
+            pass
+
+        def extract_pdf_pages(self) -> list[str]:
             return ["first page text", "second page text"]
 
     async def dispose_engine() -> None:

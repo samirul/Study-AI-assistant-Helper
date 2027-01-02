@@ -74,8 +74,7 @@ async def _process_scan(upload_id: str, unit: int) -> dict[str, str | int]:
                 raise FileNotFoundError(f"Uploaded PDF file was not found: {pdf_path}")
 
             page_texts = await asyncio.to_thread(
-                PDFExtraction().extract_pdf_pages,
-                str(pdf_path),
+                PDFExtraction(str(pdf_path)).extract_pdf_pages,
             )
             ocr_title = OCRTitle(
                 title=upload.title,
